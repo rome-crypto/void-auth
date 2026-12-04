@@ -1,2 +1,42 @@
-# void-auth
-Interactive authentication UI — Native JS, TypeScript and React
+# VOID
+
+Interactive authentication interface.
+
+Учебный проект по курсу «Разработка на JavaScript».
+
+## Этапы разработки
+
+| Директория | Технологии | Статус |
+|---|---|---|
+| native | HTML, CSS, JavaScript | Реализовано |
+| with-infrastructure | TypeScript, Vite, ESLint, Prettier, Vitest | В разработке |
+| framework | React, TypeScript, Zustand | В разработке |
+
+## Native
+
+Первая версия интерфейса авторизации без сторонних библиотек.
+
+### Запуск
+
+Открой `native/index.html` в браузере.
+
+### Тестовые данные
+
+Email: `demo@void.system`
+
+Password: `VoidAccess2026!`
+
+Подробности реализации находятся в [native/README.md](native/README.md).
+
+## Возможности
+
+- Адаптивный интерфейс.
+- Валидация email и пароля.
+- Демонстрационная авторизация.
+- Сохранение email.
+- Переключение видимости пароля.
+- Анимации и интерактивные состояния.
+
+## Ограничения безопасности
+
+Проект предназначен исключительно для обучения. Реальной серверной аутентификации нет. Пароль не сохраняется в браузере.

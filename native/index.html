@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VOID — futuristic authentication interface">
+  <title>VOID — Sign In</title>
+  <link rel="stylesheet" href="./styles/style.css">
+  <script src="./scripts/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+
+    <header class="header">
+      <a class="logo" href="#" aria-label="VOID — главная">
+        VOID<span class="logo__dot">.</span>
+      </a>
+      <span class="header__status">
+        <span class="status-indicator" aria-hidden="true"></span>
+        SYSTEM ONLINE
+      </span>
+    </header>
+
+    <main class="main">
+      <section class="auth" aria-labelledby="auth-title">
+
+        <div class="auth__heading">
+          <span class="auth__eyebrow">WELCOME TO THE VOID</span>
+          <h1 id="auth-title">Вход в систему</h1>
+          <p>Твоя цифровая реальность начинается здесь.</p>
+        </div>
+
+        <div class="social-auth">
+          <button class="social-button" type="button" aria-label="Войти через Google">
+            <span aria-hidden="true">G</span>
+            Google
+          </button>
+
+          <button class="social-button" type="button" aria-label="Войти через GitHub">
+            <span aria-hidden="true">⌘</span>
+            GitHub
+          </button>
+        </div>
+
+        <div class="divider">
+          <span>ИЛИ ЧЕРЕЗ ПОЧТУ</span>
+        </div>
+
+        <form class="auth-form" id="auth-form" novalidate>
+          <div class="form-field">
+            <label for="email">Электронная почта</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="name@example.com"
+              autocomplete="username"
+              required
+              aria-describedby="email-error"
+            >
+            <span class="form-error" id="email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-field">
+            <div class="password-label">
+              <label for="password">Пароль</label>
+              <a href="#" class="forgot-link">Забыли пароль?</a>
+            </div>
+
+            <div class="password-wrapper">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Введите пароль"
+                autocomplete="current-password"
+                minlength="8"
+                required
+                aria-describedby="password-error"
+              >
+              <button
+                class="password-toggle"
+                type="button"
+                aria-label="Показать пароль"
+                aria-pressed="false"
+              >
+                ◉
+              </button>
+            </div>
+            <span class="form-error" id="password-error" aria-live="polite"></span>
+          </div>
+
+          <label class="remember">
+            <input type="checkbox" id="remember" name="remember">
+            <span>Сохранить сессию</span>
+          </label>
+
+          <button class="submit-button" type="submit">
+            <span>Войти в систему</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="auth__footer">
+          Нет аккаунта?
+          <a href="#">Создать аккаунт</a>
+        </p>
+
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© 2026 VOID SYSTEMS</span>
+      <span>DESIGNED FOR THE UNKNOWN</span>
+    </footer>
+
+  </div>
+</body>
+</html>
