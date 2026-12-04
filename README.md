@@ -1,32 +1,69 @@
 # VOID
 
-Interactive authentication interface.
+Интерактивный интерфейс авторизации.
 
 Учебный проект по курсу «Разработка на JavaScript».
 
+Проект содержит три независимые реализации одного интерфейса с постепенным усложнением используемых технологий.
+
 ## Этапы разработки
 
-| Директория | Технологии | Статус |
-|---|---|---|
-| native | HTML, CSS, JavaScript | Реализовано |
-| with-infrastructure | TypeScript, Vite, ESLint, Prettier, Vitest | В разработке |
-| framework | React, TypeScript, Zustand | В разработке |
+| Директория             | Технологии                                 | Статус       |
+| ---------------------- | ------------------------------------------ | ------------ |
+| `native/`              | HTML, CSS, JavaScript                      | Реализовано  |
+| `with-infrastructure/` | TypeScript, Vite, ESLint, Prettier, Vitest | Реализовано  |
+| `framework/`           | React, TypeScript, Zustand                 | В разработке |
 
 ## Native
 
-Первая версия интерфейса авторизации без сторонних библиотек.
+Первая реализация интерфейса без сторонних библиотек.
 
 ### Запуск
 
 Открой `native/index.html` в браузере.
 
-### Тестовые данные
+## Infrastructure
+
+Вторая реализация с полноценным инструментарием разработки.
+
+### Технологии
+
+- Node.js и npm.
+- TypeScript со строгой конфигурацией.
+- Vite — сервер разработки и сборщик.
+- ESLint — статический анализ кода.
+- Prettier — форматирование.
+- Vitest — модульное тестирование.
+
+### Запуск
+
+Из корня репозитория:
+
+```bash
+fnm install
+fnm use
+cd with-infrastructure
+npm ci
+npm run serve
+```
+
+### Проверки
+
+```bash
+npm run format:check
+npm run typecheck
+npm test
+npm run lint
+npm run build
+```
+
+Подробное описание находится в [with-infrastructure/README.md](with-infrastructure/README.md).
+
+## Тестовые данные
 
 Email: `demo@void.system`
 
 Password: `VoidAccess2026!`
-
-Подробности реализации находятся в [native/README.md](native/README.md).
 
 ## Возможности
 
@@ -39,4 +76,4 @@ Password: `VoidAccess2026!`
 
 ## Ограничения безопасности
 
-Проект предназначен исключительно для обучения. Реальной серверной аутентификации нет. Пароль не сохраняется в браузере.
+Проект предназначен для обучения. Реальной серверной аутентификации нет. Учётные данные демонстрационные. Пароль не сохраняется в браузере.
