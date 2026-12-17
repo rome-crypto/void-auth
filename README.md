@@ -1,5 +1,56 @@
 # VOID
 
+[Русская версия](#ru) · [Vanilla JS](native/) · [TypeScript](with-infrastructure/) · [React](framework/)
+
+One sign-in screen implemented three ways. This frontend coursework project shows how form validation, UI state and testing change as the same interaction moves from browser APIs to React.
+
+| Version | What to explore |
+| --- | --- |
+| [Vanilla JavaScript](native/README.md) | DOM events, input validation and saved email in `localStorage` |
+| [TypeScript](with-infrastructure/README.md) | Strict typing, Vite, ESLint, Prettier and unit tests with Vitest |
+| [React](framework/README.md) | React 19 components, Zustand state and interaction tests with React Testing Library |
+
+## Try the sign-in flow
+
+Open `native/index.html` in a browser for the quickest demo. The credentials below are public test data. Authentication runs entirely in the browser. The Google and GitHub buttons are visual demos.
+
+| Email | Password |
+| --- | --- |
+| `demo@void.system` | `VoidAccess2026!` |
+
+1. Enter an invalid email to see validation feedback.
+2. Use the demo email with an incorrect password, then retry with the password above.
+3. Enable the option to remember the email and reload the page to check persistence.
+
+## Run the React version
+
+From the repository root, use fnm to select the project’s Node.js version.
+
+```bash
+fnm install
+fnm use
+cd framework
+npm ci
+npm run dev
+```
+
+For the TypeScript version, replace `cd framework` with `cd with-infrastructure`. Run the following checks from either package directory after installing dependencies.
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+The TypeScript version also supports `npm run format:check`.
+
+---
+
+<a id="ru"></a>
+
+## VOID
+
 Интерактивный интерфейс авторизации.
 
 Учебный проект по курсу «Разработка на JavaScript».
