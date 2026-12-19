@@ -3,47 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="VOID — futuristic authentication interface" />
-    <title>VOID — Sign In</title>
-    <link rel="stylesheet" href="/src/style.css" />
-    <script type="module" src="/src/main.ts"></script>
+    <meta name="description" content="VOID — учебный интерфейс входа" />
+    <meta name="theme-color" content="#ece2df" />
+    <title>VOID — Вход в систему</title>
   </head>
   <body>
-    <div class="page">
-      <header class="header">
-        <a class="logo" href="#" aria-label="VOID — главная">
-          VOID<span class="logo__dot">.</span>
-        </a>
-        <span class="header__status">
-          <span class="status-indicator" aria-hidden="true"></span>
-          SYSTEM ONLINE
-        </span>
-      </header>
-
-      <main class="main">
-        <section class="auth" aria-labelledby="auth-title">
-          <div class="auth__heading">
-            <span class="auth__eyebrow">WELCOME TO THE VOID</span>
-            <h1 id="auth-title">Вход в систему</h1>
-            <p>Твоя цифровая реальность начинается здесь.</p>
-          </div>
-
-          <div class="social-auth">
-            <button class="social-button" type="button" aria-label="Войти через Google">
-              <span aria-hidden="true">G</span>
-              Google
-            </button>
-
-            <button class="social-button" type="button" aria-label="Войти через GitHub">
-              <span aria-hidden="true">⌘</span>
-              GitHub
-            </button>
-          </div>
-
-          <div class="divider">
-            <span>ИЛИ ЧЕРЕЗ ПОЧТУ</span>
-          </div>
-
+    <header class="header">
+      <strong class="logo">VOID</strong>
+      <span>Учебный проект</span>
+    </header>
+    <main class="main">
+      <section class="auth" aria-labelledby="auth-title">
+        <div class="demo">
+          <h1 id="auth-title">Вход в систему</h1>
+          <p>Проверка проходит в браузере. В форму не нужно вводить личные данные.</p>
+          <button class="demo-fill" type="button">Подставить демоданные</button>
+        </div>
+        <div class="auth-panel">
           <form class="auth-form" id="auth-form" novalidate>
             <div class="form-field">
               <label for="email">Электронная почта</label>
@@ -51,26 +27,19 @@
                 type="email"
                 id="email"
                 name="email"
-                placeholder="name@example.com"
                 autocomplete="username"
                 required
                 aria-describedby="email-error"
               />
               <span class="form-error" id="email-error" aria-live="polite"></span>
             </div>
-
             <div class="form-field">
-              <div class="password-label">
-                <label for="password">Пароль</label>
-                <a href="#" class="forgot-link">Забыли пароль?</a>
-              </div>
-
+              <label for="password">Пароль</label>
               <div class="password-wrapper">
                 <input
                   type="password"
                   id="password"
                   name="password"
-                  placeholder="Введите пароль"
                   autocomplete="current-password"
                   minlength="8"
                   required
@@ -82,41 +51,29 @@
                   aria-label="Показать пароль"
                   aria-pressed="false"
                 >
-                  ◉
+                  Показать
                 </button>
               </div>
               <span class="form-error" id="password-error" aria-live="polite"></span>
             </div>
-
             <label class="remember">
               <input type="checkbox" id="remember" name="remember" />
-              <span>Сохранить сессию</span>
+              <span>Запомнить почту на этом устройстве</span>
             </label>
-
-            <button class="submit-button" type="submit">
-              <span>Войти в систему</span>
-              <span aria-hidden="true">→</span>
-            </button>
-
-            <p
-              class="form-message"
-              id="form-message"
-              role="status"
-              aria-live="polite"
-            ></p>
+            <button class="submit-button" type="submit">Войти в систему</button>
+            <p class="form-message" id="form-message" role="status"></p>
           </form>
-
-          <p class="auth__footer">
-            Нет аккаунта?
-            <a href="#">Создать аккаунт</a>
-          </p>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <span>© 2026 VOID SYSTEMS</span>
-        <span>DESIGNED FOR THE UNKNOWN</span>
-      </footer>
-    </div>
+          <div class="providers">
+            <h2>Примеры внешних провайдеров</h2>
+            <div class="social-auth">
+              <button class="social-button" type="button">Google</button>
+              <button class="social-button" type="button">GitHub</button>
+            </div>
+            <p id="provider-message" role="status">OAuth не подключён.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

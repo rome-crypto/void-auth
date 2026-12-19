@@ -6,7 +6,11 @@ type AuthState = {
   message: string;
   isSuccess: boolean;
   setMessage: (message: string, isSuccess?: boolean) => void;
-  login: (email: string, password: string, remember: boolean) => Promise<boolean>;
+  login: (
+    email: string,
+    password: string,
+    remember: boolean,
+  ) => Promise<boolean>;
 };
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -23,16 +27,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     const isAuthenticated = authenticate(email, password);
 
     if (isAuthenticated) {
-      if (remember) {
-        localStorage.setItem(STORAGE_KEY, email);
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
+      let message = 'Авторизация успешна. Добро пожаловать!';
+      try {
+        if (remember) {
+          localStorage.setItem(STORAGE_KEY, email);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      } catch {
+        message = 'Авторизация успешна. Не удалось изменить сохранённую почту.';
       }
 
-      set({
-        message: 'Авторизация успешна. Добро пожаловать!',
-        isSuccess: true,
-      });
+      set({ message, isSuccess: true });
     } else {
       set({
         message: 'Не удалось выполнить вход.',
