@@ -38,6 +38,7 @@ describe('AuthForm', () => {
 
     expect(screen.getByText('Введите электронную почту.')).toBeInTheDocument();
     expect(screen.getByText('Введите пароль.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Электронная почта')).toHaveFocus();
   });
 
   it('shows an error for an invalid email', () => {
@@ -52,6 +53,22 @@ describe('AuthForm', () => {
     fireEvent.click(screen.getByRole('button', { name: /войти в систему/i }));
 
     expect(screen.getByText('Введите корректный email.')).toBeInTheDocument();
+  });
+
+  it('fills only the public demo credentials and clears validation feedback', () => {
+    render(<AuthForm />);
+    fireEvent.click(screen.getByRole('button', { name: /войти в систему/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Подставить демоданные' }),
+    );
+
+    expect(screen.getByLabelText('Электронная почта')).toHaveValue(
+      DEMO_USER.email,
+    );
+    expect(screen.getByLabelText('Пароль')).toHaveValue(DEMO_USER.password);
+    expect(screen.getByLabelText('Электронная почта')).toHaveFocus();
+    expect(screen.queryByText('Введите пароль.')).not.toBeInTheDocument();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
   it('toggles password visibility', () => {
@@ -78,7 +95,9 @@ describe('AuthForm', () => {
     fireEvent.change(screen.getByLabelText('Пароль'), {
       target: { value: DEMO_USER.password },
     });
-    fireEvent.click(screen.getByLabelText('Сохранить сессию'));
+    fireEvent.click(
+      screen.getByLabelText('Запомнить почту на этом устройстве'),
+    );
     fireEvent.click(screen.getByRole('button', { name: /войти в систему/i }));
 
     expect(screen.getByText('Проверка данных...')).toBeInTheDocument();
@@ -123,7 +142,9 @@ describe('AuthForm', () => {
     expect(screen.getByLabelText('Электронная почта')).toHaveValue(
       DEMO_USER.email,
     );
-    expect(screen.getByLabelText('Сохранить сессию')).toBeChecked();
+    expect(
+      screen.getByLabelText('Запомнить почту на этом устройстве'),
+    ).toBeChecked();
   });
 
   it('shows a message when social login is selected', () => {

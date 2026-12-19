@@ -1,14 +1,25 @@
-import { useState, type FormEvent } from 'react';
-import { STORAGE_KEY, validateEmail, validatePassword } from '../auth';
+import { useRef, useState, type FormEvent } from 'react';
+import {
+  DEMO_USER,
+  STORAGE_KEY,
+  validateEmail,
+  validatePassword,
+} from '../auth';
 import { useAuthStore } from '../store/authStore';
 import PasswordInput from './PasswordInput';
 import SocialLogin from './SocialLogin';
 
 function AuthForm() {
-  const rememberedEmail = localStorage.getItem(STORAGE_KEY) ?? '';
-  const [email, setEmail] = useState(rememberedEmail);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [email, setEmail] = useState(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [password, setPassword] = useState('');
-  const [remember, setRemember] = useState(Boolean(rememberedEmail));
+  const [remember, setRemember] = useState(Boolean(email));
   const [emailError, setEmailError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
@@ -16,6 +27,7 @@ function AuthForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isLoading) return;
     setMessage('');
 
     const normalizedEmail = email.trim();
@@ -37,6 +49,11 @@ function AuthForm() {
 
     if (nextEmailError || nextPasswordError) {
       setMessage('Проверьте правильность заполнения формы.');
+      formRef.current
+        ?.querySelector<HTMLInputElement>(
+          nextEmailError ? '#email' : '#password',
+        )
+        ?.focus();
       return;
     }
 
@@ -47,96 +64,99 @@ function AuthForm() {
     }
   };
 
-  const handleSocialLogin = () => {
-    setMessage('Демонстрационный вход через соцсети недоступен.');
+  const handleDemoFill = () => {
+    setEmail(DEMO_USER.email);
+    setPassword(DEMO_USER.password);
+    setEmailError('');
+    setPasswordError('');
+    setMessage('');
+    formRef.current?.querySelector<HTMLInputElement>('#email')?.focus();
   };
 
   return (
     <section className="auth" aria-labelledby="auth-title">
-      <div className="auth__heading">
-        <span className="auth__eyebrow">WELCOME TO THE VOID</span>
+      <div className="demo">
         <h1 id="auth-title">Вход в систему</h1>
-        <p>Введите данные для доступа к своему аккаунту</p>
+        <p>
+          Проверка проходит в браузере. В форму не нужно вводить личные данные.
+        </p>
+        <button
+          className="demo-fill"
+          type="button"
+          onClick={handleDemoFill}
+          disabled={isLoading}
+        >
+          Подставить демоданные
+        </button>
       </div>
+      <div className="auth-panel">
+        <form
+          className="auth-form"
+          id="auth-form"
+          ref={formRef}
+          onSubmit={handleSubmit}
+          noValidate
+        >
+          <div className="form-field">
+            <label htmlFor="email">Электронная почта</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              readOnly={isLoading}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError('');
+                setMessage('');
+              }}
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby="email-error"
+              required
+            />
+            <span className="form-error" id="email-error" aria-live="polite">
+              {emailError}
+            </span>
+          </div>
 
-      <SocialLogin onLogin={handleSocialLogin} />
-      <div className="divider">ИЛИ ЧЕРЕЗ ПОЧТУ</div>
-
-      <form
-        className="auth-form"
-        id="auth-form"
-        onSubmit={handleSubmit}
-        noValidate
-      >
-        <div className="form-field">
-          <label htmlFor="email">Электронная почта</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="name@example.com"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setEmailError('');
+          <PasswordInput
+            value={password}
+            error={passwordError}
+            readOnly={isLoading}
+            onChange={(value) => {
+              setPassword(value);
+              setPasswordError('');
               setMessage('');
             }}
-            aria-invalid={emailError ? true : undefined}
-            aria-describedby="email-error"
-            required
           />
-          <span className="form-error" id="email-error" role="alert">
-            {emailError}
-          </span>
-        </div>
 
-        <PasswordInput
-          value={password}
-          error={passwordError}
-          onChange={(value) => {
-            setPassword(value);
-            setPasswordError('');
-            setMessage('');
-          }}
-        />
+          <label className="remember">
+            <input
+              id="remember"
+              name="remember"
+              type="checkbox"
+              checked={remember}
+              disabled={isLoading}
+              onChange={(event) => setRemember(event.target.checked)}
+            />
+            <span>Запомнить почту на этом устройстве</span>
+          </label>
 
-        <label className="remember">
-          <input
-            id="remember"
-            name="remember"
-            type="checkbox"
-            checked={remember}
-            onChange={(event) => setRemember(event.target.checked)}
-          />
-          Сохранить сессию
-        </label>
+          <button className="submit-button" type="submit" disabled={isLoading}>
+            {isLoading ? 'Проверка данных...' : 'Войти в систему'}
+          </button>
 
-        <button className="submit-button" type="submit" disabled={isLoading}>
-          <span>{isLoading ? 'Проверка данных...' : 'Войти в систему'}</span>
-          <span aria-hidden="true">{isLoading ? '...' : '→'}</span>
-        </button>
+          <p
+            className={isSuccess ? 'form-message is-success' : 'form-message'}
+            id="form-message"
+            role="status"
+          >
+            {message}
+          </p>
+        </form>
 
-        <p
-          className="form-message"
-          role="status"
-          aria-live="polite"
-          style={{
-            color: isSuccess ? 'var(--secondary)' : 'var(--danger)',
-          }}
-        >
-          {message}
-        </p>
-      </form>
-
-      <div className="auth__footer">
-        Ещё нет аккаунта?
-        <a
-          href="#create-account"
-          onClick={(event) => event.preventDefault()}
-        >
-          Создать аккаунт
-        </a>
+        <SocialLogin />
       </div>
     </section>
   );

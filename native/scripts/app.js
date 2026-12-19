@@ -19,6 +19,7 @@ const rememberInput = document.querySelector('#remember');
 const passwordToggle = document.querySelector('.password-toggle');
 const submitButton = document.querySelector('.submit-button');
 const formMessage = document.querySelector('#form-message');
+const demoFill = document.querySelector('.demo-fill');
 
 const emailError = document.querySelector('#email-error');
 const passwordError = document.querySelector('#password-error');
@@ -27,11 +28,14 @@ const passwordError = document.querySelector('#password-error');
 const STORAGE_KEY = 'void-remembered-email';
 
 // Restore remembered email
-const savedEmail = localStorage.getItem(STORAGE_KEY);
-
-if (savedEmail) {
-  emailInput.value = savedEmail;
-  rememberInput.checked = true;
+try {
+  const savedEmail = localStorage.getItem(STORAGE_KEY);
+  if (savedEmail) {
+    emailInput.value = savedEmail;
+    rememberInput.checked = true;
+  }
+} catch {
+  // Storage is optional for the demo.
 }
 
 // ==============================
@@ -98,6 +102,7 @@ passwordToggle.addEventListener('click', () => {
 
   passwordInput.type = isHidden ? 'text' : 'password';
   passwordToggle.setAttribute('aria-pressed', String(isHidden));
+  passwordToggle.textContent = isHidden ? 'Скрыть' : 'Показать';
   passwordToggle.setAttribute(
     'aria-label',
     isHidden ? 'Скрыть пароль' : 'Показать пароль',
@@ -130,39 +135,41 @@ function authenticate(email, password) {
 }
 
 function saveEmail(email) {
-  if (rememberInput.checked) {
-    localStorage.setItem(STORAGE_KEY, email);
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
+  try {
+    if (rememberInput.checked) {
+      localStorage.setItem(STORAGE_KEY, email);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
 function showMessage(message, isSuccess = false) {
   formMessage.textContent = message;
-  formMessage.style.color = isSuccess
-    ? 'var(--secondary)'
-    : 'var(--danger)';
+  formMessage.classList.toggle('is-success', isSuccess);
 }
 
 function setLoading(isLoading) {
   submitButton.disabled = isLoading;
-
-  submitButton.querySelector('span:first-child').textContent = isLoading
+  rememberInput.disabled = demoFill.disabled = isLoading;
+  emailInput.readOnly = passwordInput.readOnly = isLoading;
+  submitButton.textContent = isLoading
     ? 'Проверка данных...'
     : 'Войти в систему';
-
-  submitButton.querySelector('span:last-child').textContent = isLoading
-    ? '...'
-    : '→';
 }
 
 async function handleLogin(event) {
   event.preventDefault();
+  if (submitButton.disabled) return;
 
   formMessage.textContent = '';
 
   if (!validateForm()) {
     showMessage('Проверьте правильность заполнения формы.');
+    authForm.querySelector('[aria-invalid="true"]').focus();
     return;
   }
 
@@ -175,8 +182,10 @@ async function handleLogin(event) {
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   if (authenticate(email, password)) {
-    saveEmail(email);
-    showMessage('Авторизация успешна. Добро пожаловать!', true);
+    const saved = saveEmail(email);
+    showMessage(saved
+      ? 'Авторизация успешна. Добро пожаловать!'
+      : 'Авторизация успешна. Не удалось изменить сохранённую почту.', true);
   } else {
     showError(
       passwordInput,
@@ -202,12 +211,16 @@ authForm.addEventListener('submit', handleLogin);
 
 document.querySelectorAll('.social-button').forEach((button) => {
   button.addEventListener('click', () => {
-    showMessage('Демонстрационный вход через соцсети недоступен.');
+    document.querySelector('#provider-message').textContent =
+      'Демонстрационный вход через соцсети недоступен.';
   });
 });
 
-// Easter egg
-document.querySelector('.logo').addEventListener('click', (event) => {
-  event.preventDefault();
-  showMessage('WELCOME TO THE VOID.', true);
+demoFill.addEventListener('click', () => {
+  emailInput.value = DEMO_USER.email;
+  passwordInput.value = DEMO_USER.password;
+  clearError(emailInput, emailError);
+  clearError(passwordInput, passwordError);
+  showMessage('');
+  emailInput.focus();
 });
