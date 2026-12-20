@@ -1,6 +1,12 @@
 import "./style.css";
 
-import { authenticate, STORAGE_KEY, validateEmail, validatePassword } from "./auth";
+import {
+  authenticate,
+  DEMO_USER,
+  STORAGE_KEY,
+  validateEmail,
+  validatePassword,
+} from "./auth";
 
 function getElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -20,15 +26,20 @@ const rememberInput = getElement<HTMLInputElement>("#remember");
 const passwordToggle = getElement<HTMLButtonElement>(".password-toggle");
 const submitButton = getElement<HTMLButtonElement>(".submit-button");
 const formMessage = getElement<HTMLParagraphElement>("#form-message");
+const demoFill = getElement<HTMLButtonElement>(".demo-fill");
+const providerMessage = getElement<HTMLParagraphElement>("#provider-message");
 
 const emailError = getElement<HTMLSpanElement>("#email-error");
 const passwordError = getElement<HTMLSpanElement>("#password-error");
 
-const savedEmail = localStorage.getItem(STORAGE_KEY);
-
-if (savedEmail) {
-  emailInput.value = savedEmail;
-  rememberInput.checked = true;
+try {
+  const savedEmail = localStorage.getItem(STORAGE_KEY);
+  if (savedEmail) {
+    emailInput.value = savedEmail;
+    rememberInput.checked = true;
+  }
+} catch {
+  // Storage is optional for the demo.
 }
 
 function showError(
@@ -47,7 +58,7 @@ function clearError(input: HTMLInputElement, errorElement: HTMLElement): void {
 
 function showMessage(message: string, isSuccess = false): void {
   formMessage.textContent = message;
-  formMessage.style.color = isSuccess ? "var(--secondary)" : "var(--danger)";
+  formMessage.classList.toggle("is-success", isSuccess);
 }
 
 function validateForm(): boolean {
@@ -82,26 +93,24 @@ function validateForm(): boolean {
   return isValid;
 }
 
-function saveEmail(email: string): void {
-  if (rememberInput.checked) {
-    localStorage.setItem(STORAGE_KEY, email);
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
+function saveEmail(email: string): boolean {
+  try {
+    if (rememberInput.checked) {
+      localStorage.setItem(STORAGE_KEY, email);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
 function setLoading(isLoading: boolean): void {
   submitButton.disabled = isLoading;
-
-  const label = submitButton.querySelector<HTMLSpanElement>("span:first-child");
-  const arrow = submitButton.querySelector<HTMLSpanElement>("span:last-child");
-
-  if (!label || !arrow) {
-    throw new Error("Submit button markup is invalid.");
-  }
-
-  label.textContent = isLoading ? "Проверка данных..." : "Войти в систему";
-  arrow.textContent = isLoading ? "..." : "→";
+  rememberInput.disabled = demoFill.disabled = isLoading;
+  emailInput.readOnly = passwordInput.readOnly = isLoading;
+  submitButton.textContent = isLoading ? "Проверка данных..." : "Войти в систему";
 }
 
 function delay(milliseconds: number): Promise<void> {
@@ -110,10 +119,12 @@ function delay(milliseconds: number): Promise<void> {
 
 async function handleLogin(event: SubmitEvent): Promise<void> {
   event.preventDefault();
+  if (submitButton.disabled) return;
   formMessage.textContent = "";
 
   if (!validateForm()) {
     showMessage("Проверьте правильность заполнения формы.");
+    authForm.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
     return;
   }
 
@@ -125,8 +136,13 @@ async function handleLogin(event: SubmitEvent): Promise<void> {
   await delay(1000);
 
   if (authenticate(email, password)) {
-    saveEmail(email);
-    showMessage("Авторизация успешна. Добро пожаловать!", true);
+    const saved = saveEmail(email);
+    showMessage(
+      saved
+        ? "Авторизация успешна. Добро пожаловать!"
+        : "Авторизация успешна. Не удалось изменить сохранённую почту.",
+      true,
+    );
   } else {
     showError(passwordInput, passwordError, "Неверная электронная почта или пароль.");
 
@@ -141,6 +157,7 @@ passwordToggle.addEventListener("click", () => {
 
   passwordInput.type = isHidden ? "text" : "password";
   passwordToggle.setAttribute("aria-pressed", String(isHidden));
+  passwordToggle.textContent = isHidden ? "Скрыть" : "Показать";
   passwordToggle.setAttribute(
     "aria-label",
     isHidden ? "Скрыть пароль" : "Показать пароль",
@@ -163,11 +180,15 @@ authForm.addEventListener("submit", (event) => {
 
 document.querySelectorAll<HTMLButtonElement>(".social-button").forEach((button) => {
   button.addEventListener("click", () => {
-    showMessage("Демонстрационный вход через соцсети недоступен.");
+    providerMessage.textContent = "Демонстрационный вход через соцсети недоступен.";
   });
 });
 
-getElement<HTMLAnchorElement>(".logo").addEventListener("click", (event) => {
-  event.preventDefault();
-  showMessage("WELCOME TO THE VOID.", true);
+demoFill.addEventListener("click", () => {
+  emailInput.value = DEMO_USER.email;
+  passwordInput.value = DEMO_USER.password;
+  clearError(emailInput, emailError);
+  clearError(passwordInput, passwordError);
+  showMessage("");
+  emailInput.focus();
 });

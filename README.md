@@ -2,7 +2,9 @@
 
 [Русская версия](#ru) · [Vanilla JS](native/) · [TypeScript](with-infrastructure/) · [React](framework/)
 
-One sign-in screen implemented three ways. This frontend coursework project shows how form validation, UI state and testing change as the same interaction moves from browser APIs to React.
+One sign-in screen implemented three ways. This frontend coursework project shows how form validation, UI state and testing change as the same interaction moves from browser APIs to React. All versions use the same [design specification](DESIGN.md) and stylesheet.
+
+![VOID sign-in with demo instructions and the email and password form](preview.png)
 
 | Version | What to explore |
 | --- | --- |
@@ -12,7 +14,7 @@ One sign-in screen implemented three ways. This frontend coursework project show
 
 ## Try the sign-in flow
 
-Open `native/index.html` in a browser for the quickest demo. The credentials below are public test data. Authentication runs entirely in the browser. The Google and GitHub buttons are visual demos.
+Open `native/index.html` in a browser for the quickest demo. Select **Подставить демоданные** to fill the public test credentials below. Authentication runs entirely in the browser; the Google and GitHub examples explain that OAuth is not connected.
 
 | Email | Password |
 | --- | --- |
